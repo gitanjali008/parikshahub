@@ -143,6 +143,8 @@ dist
 # Vite files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+frontend/vite.config.js
+frontend/vite.config.d.ts
 .vite/
 
 # Astro generated types

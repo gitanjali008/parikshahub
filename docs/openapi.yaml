@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: ParikshaHub API
+  version: 1.0.0
+servers:
+  - url: http://localhost
+paths:
+  /payments:
+    post:
+      summary: Create or return an exam fee payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [applicantId]
+              properties:
+                applicantId: { type: string }
+      responses:
+        '200': { description: Existing payment }
+        '201': { description: Payment created }
+  /payments/{id}/callback:
+    post:
+      summary: Receive an idempotent gateway callback
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Callback accepted }
+        '202': { description: Duplicate callback }
+  /objections:
+    post:
+      summary: Create a paid objection record
+      responses:
+        '200': { description: Existing objection }
+        '201': { description: Objection created }
+  /objections/{id}/decision:
+    post:
+      summary: Uphold or reject an objection
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Decision applied or duplicate }
+  /allocation/run:
+    post:
+      summary: Run deterministic capacity-safe allocation
+      responses:
+        '200': { description: Allocation result }
+  /admit-cards/{applicantId}/status:
+    get:
+      summary: Get candidate admit-card status
+      parameters:
+        - in: path
+          name: applicantId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Card status }
+  /admit-cards/{applicantId}/download:
+    get:
+      summary: Download or inspect a candidate admit card
+      parameters:
+        - in: path
+          name: applicantId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Download reference ready }
+        '202': { description: Generation pending }
+        '410': { description: Card invalid }
+  /scoring/rescore:
+    post:
+      summary: Re-score all scoreable sheets under an answer-key version
+      responses:
+        '200': { description: Re-score complete }
+  /results/publish:
+    post:
+      summary: Publish a complete numbered result revision
+      responses:
+        '201': { description: Revision published }
+        '409': { description: Sheets incomplete }
+  /results/live:
+    get:
+      summary: Get the current live publication metadata
+      responses:
+        '200': { description: Live revision }
+  /results/{revision}/{applicantId}:
+    get:
+      summary: Look up one candidate result from the read model
+      parameters:
+        - in: path
+          name: revision
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: applicantId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Candidate result }
+        '404': { description: Result not available }

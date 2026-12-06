@@ -1,0 +1,117 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: parikshahub
+      POSTGRES_USER: pariksha
+      POSTGRES_PASSWORD: local_dev_password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pariksha -d parikshahub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  object-storage:
+    image: rustfs/rustfs:1.0.7
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - object_data:/data
+      - object_logs:/logs
+
+  payment:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: payment
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://pariksha:local_dev_password@postgres:5432/parikshahub
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    ports:
+      - "3001:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  exam:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: exam
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://pariksha:local_dev_password@postgres:5432/parikshahub
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672
+      REDIS_URL: redis://redis:6379
+      OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
+    ports:
+      - "3002:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - payment
+      - exam
+      - notifications
+
+  notifications:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: notifications
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://pariksha:local_dev_password@postgres:5432/parikshahub
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    ports:
+      - "3003:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  object_data:
+  object_logs:
