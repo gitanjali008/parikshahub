@@ -53,6 +53,7 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://pariksha:local_dev_password@postgres:5432/parikshahub
       AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    command: ["node", "--experimental-strip-types", "services/payment/src/index.ts"]
     ports:
       - "3001:3000"
     depends_on:
@@ -73,6 +74,7 @@ services:
       AMQP_URL: amqp://guest:guest@rabbitmq:5672
       REDIS_URL: redis://redis:6379
       OBJECT_STORAGE_ENDPOINT: http://object-storage:9000
+    command: ["node", "--experimental-strip-types", "services/exam/src/index.ts"]
     ports:
       - "3002:3000"
     depends_on:
@@ -104,6 +106,7 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://pariksha:local_dev_password@postgres:5432/parikshahub
       AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    command: ["node", "--experimental-strip-types", "services/notifications/src/index.ts"]
     ports:
       - "3003:3000"
     depends_on:

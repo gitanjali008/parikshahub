@@ -6,6 +6,8 @@ ParikshaHub is a take-home assessment implementation for an exam platform, with 
 
 Prerequisites: Docker with Compose and Node.js 24 or newer.
 
+Backend images install dependencies from the lockfile with `npm ci`; services run using Node 24's built-in TypeScript stripping, avoiding partially installed runtime packages.
+
 ```powershell
 npm install
 docker compose up --build
@@ -43,7 +45,6 @@ The scenario runner checks service health, then runs the workspace tests selecte
 - Live verification: Docker infrastructure and payment/exam/notifications health endpoints passed; the seeded minimum scenario runner passed; the Candidate payment action passed through the UI; the 200-request local load test completed with 0 failures at 311.53 requests/second.
 - Demo roles: Candidate, Finance, Controller, and Department. These are local role selectors, not authentication.
 - Submission links: live URL, public repository, and walkthrough video will be added before submission.
-- Docker/storage may need recovery after low-disk or read-only containerd errors.
 - The role selector is demo navigation, not production authentication.
 
 ## Submission checklist
